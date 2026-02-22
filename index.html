@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Carte Conceptuelle - Types de Pédagogies</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 18px;
+            background: #f7fafc;
+            border-radius: 25px;
+            font-size: 0.95em;
+            font-weight: 500;
+        }
+        
+        .legend-color {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .transversal-legend {
+            text-align: center;
+            margin-bottom: 25px;
+            padding: 15px;
+            background: #fef5e7;
+            border-radius: 15px;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .transversal-legend h3 {
+            color: #d68910;
+            font-size: 1.1em;
+            margin-bottom: 10px;
+        }
+        
+        .transversal-items {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .transversal-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9em;
+            color: #795548;
+        }
+        
+        .map-container {
+            position: relative;
+            min-height: 900px;
+            background: #f7fafc;
+            border-radius: 15px;
+            padding: 50px 30px;
+            overflow: visible;
+        }
+        
+        .central-node {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 35px 50px;
+            border-radius: 50%;
+            font-size: 1.6em;
+            font-weight: bold;
+            box-shadow: 0 15px 40px rgba(102, 126, 234, 0.5);
+            z-index: 20;
+            text-align: center;
+            border: 5px solid white;
+            width: 280px;
+            height: 280px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            line-height: 1.3;
+        }
+        
+        .branch-node {
+            position: absolute;
+            padding: 25px 35px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 1.3em;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 15;
+            text-align: center;
+            border: 4px solid rgba(255,255,255,0.8);
+        }
+        
+        .branch-node:hover {
+            transform: scale(1.08);
+            box-shadow: 0 12px 35px rgba(0,0,0,0.3);
+        }
+        
+        .sub-node {
+            position: absolute;
+            padding: 14px 20px;
+            border-radius: 12px;
+            font-size: 0.95em;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            min-width: 170px;
+            text-align: center;
+            border: 2px solid rgba(255,255,255,0.6);
+        }
+        
+        .sub-node:hover {
+            transform: scale(1.1) translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+        }
+        
+        /* Couleurs pour Traditionnelle */
+        .traditionnelle-branch {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        .traditionnelle-sub {
+            background: linear-gradient(135deg, #ec7063 0%, #e74c3c 100%);
+            color: white;
+        }
+        
+        /* Couleurs pour Active */
+        .active-branch {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+        }
+        
+        .active-sub {
+            background: linear-gradient(135deg, #5dade2 0%, #3498db 100%);
+            color: white;
+        }
+        
+        /* Couleurs pour Innovante/Participative */
+        .innovante-branch {
+            background: linear-gradient(135deg, #27ae60 0%, #229954 100%);
+            color: white;
+        }
+        
+        .innovante-sub {
+            background: linear-gradient(135deg, #52be80 0%, #27ae60 100%);
+            color: white;
+        }
+        
+        /* Éléments transversaux */
+        .transversal-element {
+            position: absolute;
+            padding: 10px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            background: #fef5e7;
+            color: #7d6608;
+            border: 2px dashed #f39c12;
+            z-index: 25;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .transversal-element:hover {
+            background: #f9e79f;
+            transform: scale(1.1);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+        
+        .transversal-icon {
+            font-size: 1.2em;
+        }
+        
+        svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .main-connection {
+            stroke-width: 4;
+            opacity: 0.6;
+        }
+        
+        .sub-connection {
+            stroke-width: 2;
+            opacity: 0.4;
+        }
+        
+        .transversal-connection {
+            stroke-width: 2;
+            stroke-dasharray: 8, 4;
+            opacity: 0.5;
+        }
+        
+        .info-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            max-width: 400px;
+            display: none;
+            z-index: 100;
+            border-left: 5px solid #667eea;
+        }
+        
+        .info-panel.active {
+            display: block;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                transform: translateY(20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .info-panel h3 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: 1.3em;
+        }
+        
+        .info-panel p {
+            color: #4a5568;
+            line-height: 1.7;
+            font-size: 0.95em;
+        }
+        
+        .info-tag {
+            display: inline-block;
+            background: #e8f4f8;
+            color: #2980b9;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background: #e8e8e8;
+            border: none;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            font-size: 1.3em;
+            cursor: pointer;
+            color: #666;
+            transition: all 0.2s;
+        }
+        
+        .close-btn:hover {
+            background: #d0d0d0;
+            transform: rotate(90deg);
+        }
+        
+        .info-card {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ffffff 0%, #f8f9fa 100%);
+            padding: 20px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border-left: 4px solid #667eea;
+            z-index: 50;
+            max-width: 320px;
+        }
+        
+        .info-card h4 {
+            color: #667eea;
+            font-size: 0.85em;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            border-bottom: 2px solid #e8eaf6;
+            padding-bottom: 8px;
+        }
+        
+        .info-card p {
+            margin: 6px 0;
+            font-size: 0.9em;
+            color: #4a5568;
+            line-height: 1.6;
+        }
+        
+        .info-card strong {
+            color: #2d3748;
+            font-weight: 600;
+        }
+        
+        .info-card .student-name {
+            color: #667eea;
+            font-weight: 700;
+            font-size: 1em;
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 1px solid #e8eaf6;
+        }
+        
+        @media (max-width: 1200px) {
+            .map-container {
+                min-height: 1000px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .info-card {
+                position: relative;
+                top: 0;
+                right: 0;
+                max-width: 100%;
+                margin-bottom: 20px;
+            }
+            
+            .map-container {
+                min-height: 1200px;
+                padding: 30px 15px;
+            }
+            
+            .central-node {
+                font-size: 1.2em;
+                padding: 25px 30px;
+                width: 220px;
+                height: 220px;
+            }
+            
+            .branch-node {
+                font-size: 1.1em;
+                padding: 18px 25px;
+            }
+            
+            .sub-node {
+                font-size: 0.85em;
+                min-width: 140px;
+                padding: 10px 15px;
+            }
+            
+            .transversal-element {
+                font-size: 0.75em;
+                padding: 8px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎓 Carte Conceptuelle – La Pédagogie</h1>
+        <p class="subtitle">Cliquez sur chaque élément pour découvrir sa description</p>
+        
+        <!-- Info Card -->
+        <div class="info-card">
+            <h4>📋 Informations</h4>
+            <p><strong>Filière:</strong> Français, groupe 1</p>
+            <p><strong>Module:</strong> Didactique générale</p>
+            <p><strong>Pr:</strong> OUZZANI TAYBI Mouna</p>
+            <p class="student-name">Réalisé par: Yasmine KRIBAA</p>
+        </div>
+        
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);"></div>
+                <span>Traditionnelle</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);"></div>
+                <span>Active</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background: linear-gradient(135deg, #27ae60 0%, #229954 100%);"></div>
+                <span>Innovante / Participative</span>
+            </div>
+        </div>
+        
+        <div class="transversal-legend">
+            <h3>⚡ Approches Transversales</h3>
+            <div class="transversal-items">
+                <div class="transversal-item">
+                    <span>🎯</span> Évaluation
+                </div>
+                <div class="transversal-item">
+                    <span>💻</span> Numérique
+                </div>
+                <div class="transversal-item">
+                    <span>🤝</span> Collaboration
+                </div>
+                <div class="transversal-item">
+                    <span>🎨</span> Créativité
+                </div>
+                <div class="transversal-item">
+                    <span>🧠</span> Métacognition
+                </div>
+            </div>
+        </div>
+        
+        <div class="map-container" id="mapContainer">
+            <svg id="connections"></svg>
+            
+            <!-- Nœud Central -->
+            <div class="central-node" data-info="central">
+                PÉDAGOGIE<br><span style="font-size:0.7em; font-weight:400; opacity:0.9;">Types & Approches</span>
+            </div>
+            
+            <!-- BRANCHE 1: TRADITIONNELLE (Gauche) -->
+            <div class="branch-node traditionnelle-branch" style="left: 10%; top: 50%;" data-info="traditionnelle">
+                📚 Traditionnelle
+            </div>
+            
+            <div class="sub-node traditionnelle-sub" style="left: 3%; top: 28%;" data-info="magistrale">
+                Magistrale
+            </div>
+            <div class="sub-node traditionnelle-sub" style="left: 5%; top: 38%;" data-info="transmissive">
+                Transmissive
+            </div>
+            <div class="sub-node traditionnelle-sub" style="left: 2%; top: 58%;" data-info="behavioriste">
+                Béhavioriste
+            </div>
+            <div class="sub-node traditionnelle-sub" style="left: 4%; top: 68%;" data-info="directive">
+                Directive
+            </div>
+            <div class="sub-node traditionnelle-sub" style="left: 1%; top: 78%;" data-info="grands-groupes">
+                Grands Groupes
+            </div>
+            <div class="sub-node traditionnelle-sub" style="left: 3%; top: 88%;" data-info="ppo">
+                Par Objectifs (PPO)
+            </div>
+            
+            <!-- BRANCHE 2: ACTIVE (Droite Haut) -->
+            <div class="branch-node active-branch" style="left: 75%; top: 25%;" data-info="active">
+                🚀 Active
+            </div>
+            
+            <div class="sub-node active-sub" style="left: 68%; top: 6%;" data-info="projet">
+                Par Projet
+            </div>
+            <div class="sub-node active-sub" style="left: 82%; top: 8%;" data-info="probleme">
+                Par Problème
+            </div>
+            <div class="sub-node active-sub" style="left: 88%; top: 18%;" data-info="decouverte">
+                Par Découverte
+            </div>
+            <div class="sub-node active-sub" style="left: 91%; top: 28%;" data-info="investigation">
+                Par Investigation
+            </div>
+            <div class="sub-node active-sub" style="left: 86%; top: 38%;" data-info="experimentation">
+                Expérimentale
+            </div>
+            <div class="sub-node active-sub" style="left: 70%; top: 14%;" data-info="erreur">
+                De l'Erreur
+            </div>
+            <div class="sub-node active-sub" style="left: 57%; top: 36%;" data-info="apc">
+                Par Compétences (APC)
+            </div>
+            
+            <!-- BRANCHE 3: INNOVANTE/PARTICIPATIVE (Droite Bas) -->
+            <div class="branch-node innovante-branch" style="left: 75%; top: 75%;" data-info="innovante">
+                💡 Innovante /<br>Participative
+            </div>
+            
+            <div class="sub-node innovante-sub" style="left: 68%; top: 58%;" data-info="differenciee">
+                Différenciée
+            </div>
+            <div class="sub-node innovante-sub" style="left: 82%; top: 60%;" data-info="cooperative">
+                Coopérative
+            </div>
+            <div class="sub-node innovante-sub" style="left: 88%; top: 70%;" data-info="collaborative">
+                Collaborative
+            </div>
+            <div class="sub-node innovante-sub" style="left: 90%; top: 80%;" data-info="contrat">
+                Par Contrat
+            </div>
+            <div class="sub-node innovante-sub" style="left: 85%; top: 88%;" data-info="soutien">
+                De Soutien
+            </div>
+            <div class="sub-node innovante-sub" style="left: 72%; top: 90%;" data-info="inversee">
+                Classe Inversée
+            </div>
+            <div class="sub-node innovante-sub" style="left: 60%; top: 85%;" data-info="accompagnement">
+                Accompagnement
+            </div>
+            
+            <!-- ÉLÉMENTS TRANSVERSAUX -->
+            <div class="transversal-element" style="left: 30%; top: 15%;" data-info="evaluation">
+                <span class="transversal-icon">🎯</span>
+                Évaluation
+            </div>
+            
+            <div class="transversal-element" style="left: 48%; top: 8%;" data-info="numerique">
+                <span class="transversal-icon">💻</span>
+                Numérique
+            </div>
+            
+            <div class="transversal-element" style="left: 55%; top: 50%;" data-info="collaboration">
+                <span class="transversal-icon">🤝</span>
+                Collaboration
+            </div>
+            
+            <div class="transversal-element" style="left: 30%; top: 85%;" data-info="creativite">
+                <span class="transversal-icon">🎨</span>
+                Créativité
+            </div>
+            
+            <div class="transversal-element" style="left: 48%; top: 92%;" data-info="metacognition">
+                <span class="transversal-icon">🧠</span>
+                Métacognition
+            </div>
+        </div>
+    </div>
+    
+    <div class="info-panel" id="infoPanel">
+        <button class="close-btn" onclick="closeInfo()">×</button>
+        <h3 id="infoTitle"></h3>
+        <p id="infoContent"></p>
+        <span id="infoTag" class="info-tag"></span>
+    </div>
+    
+    <script>
+        const pedagogies = {
+            central: {
+                title: "La Pédagogie – Concept Matrice",
+                content: "La pédagogie est le concept central (matrice) dont découlent toutes les approches et bifurcations. Elle se décline en trois grandes branches : Traditionnelle (transmission), Active (action) et Innovante/Participative (adaptation et collaboration), auxquelles s'ajoutent des approches transversales qui traversent toutes les catégories.",
+                tag: "Concept central"
+            },
+            
+            // BRANCHE TRADITIONNELLE
+            traditionnelle: {
+                title: "Pédagogie Traditionnelle",
+                content: "Approche centrée sur l'enseignant qui transmet le savoir de manière structurée et hiérarchique. L'élève reçoit les connaissances de façon passive. Méthode éprouvée pour la transmission de contenus académiques.",
+                tag: "Branche principale"
+            },
+            magistrale: {
+                title: "Enseignement Magistral",
+                content: "Cours ex-cathedra où l'enseignant expose le contenu de manière organisée. Format privilégié dans l'enseignement supérieur pour transmettre de grandes quantités d'informations.",
+                tag: "Traditionnelle"
+            },
+            transmissive: {
+                title: "Pédagogie Transmissive",
+                content: "Modèle de transmission directe des savoirs de l'enseignant vers l'élève. L'accent est mis sur la clarté de l'exposition et la mémorisation.",
+                tag: "Traditionnelle"
+            },
+            behavioriste: {
+                title: "Approche Béhavioriste",
+                content: "Basée sur le conditionnement et le renforcement (Skinner, Pavlov). L'apprentissage se fait par répétition, récompenses et corrections systématiques.",
+                tag: "Traditionnelle"
+            },
+            directive: {
+                title: "Pédagogie Directive",
+                content: "L'enseignant dirige et contrôle l'ensemble du processus d'apprentissage. Instructions précises, cadre strict et progression planifiée.",
+                tag: "Traditionnelle"
+            },
+            "grands-groupes": {
+                title: "Pédagogie des Grands Groupes",
+                content: "Enseignement destiné à un grand nombre d'apprenants simultanément (amphithéâtres, cours magistraux). Traditionnellement transmissive, elle peut devenir active, participative et innovante si l'enseignant fait participer les étudiants et utilise des outils interactifs (boîtiers de vote, discussions, travaux en sous-groupes).",
+                tag: "Traditionnelle"
+            },
+            ppo: {
+                title: "Pédagogie Par Objectifs (PPO)",
+                content: "La PPO est une pédagogie traditionnelle et directive. Elle décompose les savoirs en objectifs précis, mesurables et hiérarchisés. L'enseignant planifie un cheminement très contrôlé ; l'apprenant suit un parcours cadré et reçoit les contenus de façon guidée. Inspirée du béhaviorisme et de la taxonomie de Bloom, elle laisse peu de place à l'initiative ou à la co-construction des savoirs.",
+                tag: "Traditionnelle"
+            },
+            
+            // BRANCHE ACTIVE
+            active: {
+                title: "Pédagogie Active",
+                content: "L'apprenant est acteur de son apprentissage. Il construit ses connaissances par l'action, l'expérimentation et la manipulation. Favorise l'engagement et la motivation intrinsèque.",
+                tag: "Branche principale"
+            },
+            projet: {
+                title: "Pédagogie par Projet",
+                content: "Apprentissage à travers la réalisation d'un projet concret, complexe et motivant. Développe l'autonomie, la créativité, la planification et le travail en équipe.",
+                tag: "Active"
+            },
+            probleme: {
+                title: "Pédagogie par Problème (APP)",
+                content: "L'apprentissage se fait par la résolution de problèmes authentiques et contextualisés. Stimule la pensée critique, le raisonnement et l'analyse.",
+                tag: "Active"
+            },
+            decouverte: {
+                title: "Pédagogie par Découverte",
+                content: "L'élève découvre par lui-même les concepts à travers l'exploration guidée. L'enseignant pose des questions et oriente sans donner directement les réponses.",
+                tag: "Active"
+            },
+            investigation: {
+                title: "Pédagogie par Investigation",
+                content: "Démarche scientifique où l'élève formule des hypothèses, expérimente et tire des conclusions. Développe l'esprit scientifique et la curiosité.",
+                tag: "Active"
+            },
+            experimentation: {
+                title: "Pédagogie Expérimentale",
+                content: "Apprentissage par l'expérience concrète et la manipulation. L'élève teste, observe et analyse pour construire ses savoirs.",
+                tag: "Active"
+            },
+            erreur: {
+                title: "Pédagogie de l'Erreur",
+                content: "L'erreur est considérée comme un outil d'apprentissage précieux et non comme un échec. L'enseignant analyse les erreurs des apprenants pour comprendre leurs représentations et adapter son enseignement. Approche active qui valorise le droit à l'erreur et développe la métacognition.",
+                tag: "Active"
+            },
+            apc: {
+                title: "Approche Par Compétences (APC)",
+                content: "L'APC est une pédagogie active et constructiviste. L'apprenant est placé en situations complexes et authentiques où il doit mobiliser et combiner ses savoirs, savoir-faire et attitudes pour résoudre un problème réel. C'est en agissant qu'il construit ses apprentissages. L'enseignant devient médiateur et accompagnateur, évaluant non la restitution mécanique mais la capacité à agir avec compétence dans des contextes variés.",
+                tag: "Active"
+            },
+            
+            // BRANCHE INNOVANTE/PARTICIPATIVE
+            innovante: {
+                title: "Pédagogie Innovante / Participative",
+                content: "Approches modernes qui placent l'adaptation aux besoins individuels et la participation active au cœur de l'apprentissage. Intègrent les apports des neurosciences et des nouvelles technologies.",
+                tag: "Branche principale"
+            },
+            differenciee: {
+                title: "Pédagogie Différenciée",
+                content: "Adaptation de l'enseignement aux rythmes, styles et besoins de chaque élève. Parcours personnalisés pour favoriser la réussite de tous dans l'hétérogénéité.",
+                tag: "Innovante/Participative"
+            },
+            cooperative: {
+                title: "Pédagogie Coopérative",
+                content: "Apprentissage en groupes structurés avec des rôles définis et complémentaires. Interdépendance positive où la réussite de chacun dépend de celle du groupe.",
+                tag: "Innovante/Participative"
+            },
+            collaborative: {
+                title: "Pédagogie Collaborative",
+                content: "Les élèves travaillent ensemble vers un objectif commun, partageant les responsabilités et les décisions de manière égalitaire. Co-construction des savoirs.",
+                tag: "Innovante/Participative"
+            },
+            contrat: {
+                title: "Pédagogie par Contrat",
+                content: "Accord négocié entre l'enseignant et l'élève sur des objectifs, moyens et échéances. Responsabilise l'élève et développe son autonomie.",
+                tag: "Innovante/Participative"
+            },
+            soutien: {
+                title: "Pédagogie de Soutien",
+                content: "Aide personnalisée et remédiation pour les élèves en difficulté. Diagnostic des lacunes et accompagnement ciblé pour combler les manques.",
+                tag: "Innovante/Participative"
+            },
+            inversee: {
+                title: "Classe Inversée",
+                content: "Les contenus sont étudiés à la maison (vidéos, lectures), le temps en classe est consacré aux activités d'application, discussions et projets. Optimise le temps en présentiel.",
+                tag: "Innovante/Participative"
+            },
+            accompagnement: {
+                title: "Pédagogie d'Accompagnement",
+                content: "L'enseignant guide et soutient l'élève dans son parcours d'apprentissage. Posture de facilitateur, coaching et développement de l'autonomie.",
+                tag: "Innovante/Participative"
+            },
+            
+            // ÉLÉMENTS TRANSVERSAUX
+            evaluation: {
+                title: "🎯 Évaluation (Transversale)",
+                content: "Processus présent dans toutes les pédagogies : évaluation diagnostique, formative, sommative et certificative. Peut être traditionnelle (notes, examens certifiants), participative (auto-évaluation, autorégulation) ou innovante (portfolios, badges).",
+                tag: "Transversale"
+            },
+            numerique: {
+                title: "💻 Numérique (Transversal)",
+                content: "Les outils numériques traversent toutes les approches : du tableau interactif en pédagogie traditionnelle aux plateformes collaboratives, serious games, réalité virtuelle et IA en pédagogie innovante.",
+                tag: "Transversal"
+            },
+            collaboration: {
+                title: "🤝 Collaboration (Transversale)",
+                content: "Dimension présente à différents degrés : absente en pédagogie magistrale, émergente en pédagogie active (travaux de groupe), centrale en pédagogie coopérative et collaborative.",
+                tag: "Transversale"
+            },
+            creativite: {
+                title: "🎨 Créativité (Transversale)",
+                content: "Capacité à innover et créer, peu sollicitée en pédagogie traditionnelle, encouragée en pédagogie active (projets originaux) et valorisée en pédagogie innovante (design thinking, makerspaces).",
+                tag: "Transversale"
+            },
+            metacognition: {
+                title: "🧠 Métacognition (Transversale)",
+                content: "Réflexion sur ses propres processus d'apprentissage : absente en approche directive, implicite en pédagogie active, explicitement travaillée en pédagogie différenciée et d'accompagnement.",
+                tag: "Transversale"
+            }
+        };
+        
+        function drawConnections() {
+            const svg = document.getElementById('connections');
+            const container = document.getElementById('mapContainer');
+            svg.innerHTML = '';
+            
+            const central = document.querySelector('[data-info="central"]');
+            const centralRect = central.getBoundingClientRect();
+            const containerRect = container.getBoundingClientRect();
+            
+            const centerX = centralRect.left + centralRect.width/2 - containerRect.left;
+            const centerY = centralRect.top + centralRect.height/2 - containerRect.top;
+            
+            // Connexions principales vers les 3 branches
+            const branches = document.querySelectorAll('.branch-node');
+            branches.forEach(branch => {
+                const branchRect = branch.getBoundingClientRect();
+                const branchX = branchRect.left + branchRect.width/2 - containerRect.left;
+                const branchY = branchRect.top + branchRect.height/2 - containerRect.top;
+                
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('x1', centerX);
+                line.setAttribute('y1', centerY);
+                line.setAttribute('x2', branchX);
+                line.setAttribute('y2', branchY);
+                
+                if (branch.classList.contains('traditionnelle-branch')) {
+                    line.setAttribute('stroke', '#e74c3c');
+                } else if (branch.classList.contains('active-branch')) {
+                    line.setAttribute('stroke', '#3498db');
+                } else if (branch.classList.contains('innovante-branch')) {
+                    line.setAttribute('stroke', '#27ae60');
+                }
+                
+                line.classList.add('main-connection');
+                svg.appendChild(line);
+                
+                // Connexions vers les sous-nœuds
+                const subNodes = Array.from(document.querySelectorAll('.sub-node')).filter(node => {
+                    if (branch.classList.contains('traditionnelle-branch')) {
+                        return node.classList.contains('traditionnelle-sub');
+                    } else if (branch.classList.contains('active-branch')) {
+                        return node.classList.contains('active-sub');
+                    } else if (branch.classList.contains('innovante-branch')) {
+                        return node.classList.contains('innovante-sub');
+                    }
+                    return false;
+                });
+                
+                subNodes.forEach(subNode => {
+                    const subRect = subNode.getBoundingClientRect();
+                    const subX = subRect.left + subRect.width/2 - containerRect.left;
+                    const subY = subRect.top + subRect.height/2 - containerRect.top;
+                    
+                    const subLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    subLine.setAttribute('x1', branchX);
+                    subLine.setAttribute('y1', branchY);
+                    subLine.setAttribute('x2', subX);
+                    subLine.setAttribute('y2', subY);
+                    subLine.setAttribute('stroke', '#95a5a6');
+                    subLine.classList.add('sub-connection');
+                    svg.appendChild(subLine);
+                });
+            });
+            
+            // Connexion spéciale : PPO → Béhavioriste et PPO → Directive
+            const ppoNode = document.querySelector('[data-info="ppo"]');
+            const behavNode = document.querySelector('[data-info="behavioriste"]');
+            const directiveNode = document.querySelector('[data-info="directive"]');
+            if (ppoNode && behavNode && directiveNode) {
+                const ppoRect = ppoNode.getBoundingClientRect();
+                const ppoX = ppoRect.left + ppoRect.width/2 - containerRect.left;
+                const ppoY = ppoRect.top + ppoRect.height/2 - containerRect.top;
+
+                [behavNode, directiveNode].forEach(target => {
+                    const tRect = target.getBoundingClientRect();
+                    const tX = tRect.left + tRect.width/2 - containerRect.left;
+                    const tY = tRect.top + tRect.height/2 - containerRect.top;
+                    const link = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    link.setAttribute('x1', ppoX);
+                    link.setAttribute('y1', ppoY);
+                    link.setAttribute('x2', tX);
+                    link.setAttribute('y2', tY);
+                    link.setAttribute('stroke', '#e74c3c');
+                    link.setAttribute('stroke-width', '2');
+                    link.setAttribute('stroke-dasharray', '8, 4');
+                    link.setAttribute('opacity', '0.7');
+                    svg.appendChild(link);
+                });
+            }
+
+            // Connexion spéciale : Grands Groupes → Innovante/Participative
+            const grandsGroupes = document.querySelector('[data-info="grands-groupes"]');
+            const innovanteBranch = document.querySelector('.innovante-branch');
+            if (grandsGroupes && innovanteBranch) {
+                const ggRect = grandsGroupes.getBoundingClientRect();
+                const inRect = innovanteBranch.getBoundingClientRect();
+                const ggX = ggRect.left + ggRect.width/2 - containerRect.left;
+                const ggY = ggRect.top + ggRect.height/2 - containerRect.top;
+                const inX = inRect.left + inRect.width/2 - containerRect.left;
+                const inY = inRect.top + inRect.height/2 - containerRect.top;
+                const specialLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                specialLine.setAttribute('x1', ggX);
+                specialLine.setAttribute('y1', ggY);
+                specialLine.setAttribute('x2', inX);
+                specialLine.setAttribute('y2', inY);
+                specialLine.setAttribute('stroke', '#8e44ad');
+                specialLine.setAttribute('stroke-width', '2.5');
+                specialLine.setAttribute('stroke-dasharray', '10, 5');
+                specialLine.setAttribute('opacity', '0.7');
+                svg.appendChild(specialLine);
+            }
+
+            // Connexions transversales (lignes pointillées)
+            const transversalElements = document.querySelectorAll('.transversal-element');
+            transversalElements.forEach(element => {
+                const elemRect = element.getBoundingClientRect();
+                const elemX = elemRect.left + elemRect.width/2 - containerRect.left;
+                const elemY = elemRect.top + elemRect.height/2 - containerRect.top;
+                
+                // Connexion vers le centre
+                const transLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                transLine.setAttribute('x1', centerX);
+                transLine.setAttribute('y1', centerY);
+                transLine.setAttribute('x2', elemX);
+                transLine.setAttribute('y2', elemY);
+                transLine.setAttribute('stroke', '#f39c12');
+                transLine.classList.add('transversal-connection');
+                svg.appendChild(transLine);
+                
+                // Connexions vers les branches proches
+                branches.forEach(branch => {
+                    const branchRect = branch.getBoundingClientRect();
+                    const branchX = branchRect.left + branchRect.width/2 - containerRect.left;
+                    const branchY = branchRect.top + branchRect.height/2 - containerRect.top;
+                    
+                    const distance = Math.sqrt(Math.pow(elemX - branchX, 2) + Math.pow(elemY - branchY, 2));
+                    
+                    if (distance < 400) {
+                        const transBranchLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        transBranchLine.setAttribute('x1', elemX);
+                        transBranchLine.setAttribute('y1', elemY);
+                        transBranchLine.setAttribute('x2', branchX);
+                        transBranchLine.setAttribute('y2', branchY);
+                        transBranchLine.setAttribute('stroke', '#f39c12');
+                        transBranchLine.classList.add('transversal-connection');
+                        svg.appendChild(transBranchLine);
+                    }
+                });
+            });
+        }
+        
+        function showInfo(key) {
+            const panel = document.getElementById('infoPanel');
+            const title = document.getElementById('infoTitle');
+            const content = document.getElementById('infoContent');
+            const tag = document.getElementById('infoTag');
+            
+            if (pedagogies[key]) {
+                title.textContent = pedagogies[key].title;
+                content.textContent = pedagogies[key].content;
+                tag.textContent = pedagogies[key].tag;
+                panel.classList.add('active');
+            }
+        }
+        
+        function closeInfo() {
+            document.getElementById('infoPanel').classList.remove('active');
+        }
+        
+        document.querySelectorAll('[data-info]').forEach(node => {
+            node.addEventListener('click', function() {
+                showInfo(this.getAttribute('data-info'));
+            });
+        });
+        
+        window.addEventListener('load', drawConnections);
+        window.addEventListener('resize', drawConnections);
+    </script>
+</body>
+</html>
